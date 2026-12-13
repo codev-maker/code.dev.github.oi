@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CODEV — Telegram botlar, web-saytlar, WebApp va API</title>
+  <meta name="description" content="Telegram botlar, web-saytlar, WebApp va API larni ishlab chiqarish xizmati. O‘rtacha loyiha 3–7 kun ichida tayyor." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230B0D10'/%3E%3Cg transform='translate(10,10) scale(0.8)' fill='%23F6F6F3'%3E%3Cpath d='M 70.8 18.2 A 38 38 0 0 0 18.2 70.8 L 27.7 61.3 A 25 25 0 0 1 61.3 27.7 Z'/%3E%3Cpath d='M 29.2 81.8 A 38 38 0 0 0 81.8 29.2 L 72.3 38.7 A 25 25 0 0 1 38.7 72.3 Z'/%3E%3C/g%3E%3Crect x='39' y='39' width='22' height='22' rx='4' transform='rotate(45 50 50)' fill='%233B82F6'/%3E%3C/svg%3E" />
+  <style>
+    /* ============ TOKENS ============ */
+    :root {
+      --bg: #0B0D10;
+      --bg-raised: #121418;
+      --ivory: #F6F6F3;
+      --ivory-dim: rgba(246, 246, 243, 0.62);
+      --ivory-faint: rgba(246, 246, 243, 0.38);
+      --blue: #2563EB;
+      --blue-light: #3B82F6;
+      --line: rgba(246, 246, 243, 0.09);
+      --line-strong: rgba(246, 246, 243, 0.16);
+      --font: "Inter", "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+      --nav-h: 76px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--nav-h); }
+
+    body {
+      font-family: var(--font);
+      background: var(--bg);
+      color: var(--ivory);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+      line-height: 1.6;
+    }
+
+    ::selection { background: var(--blue); color: var(--ivory); }
+
+    /* ============ NAVIGATION ============ */
+    .nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: var(--nav-h);
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 0 clamp(20px, 5vw, 56px);
+      transition: background 0.5s var(--ease), border-color 0.5s var(--ease), backdrop-filter 0.5s var(--ease);
+      border-bottom: 1px solid transparent;
+    }
+    .nav.scrolled {
+      background: rgba(11, 13, 16, 0.78);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom-color: var(--line);
+    }
+
+    .nav-logo {
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+      transition: opacity 0.3s ease;
+      flex-shrink: 0;
+    }
+    .nav-logo:hover { opacity: 0.82; }
+    .nav-logo svg { height: 30px; width: auto; display: block; }
+
+    .nav-right { display: flex; align-items: center; gap: clamp(16px, 2.5vw, 32px); }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: clamp(22px, 3vw, 40px);
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--ivory-dim);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      letter-spacing: 0.01em;
+      position: relative;
+      padding: 6px 0;
+      transition: color 0.3s ease;
+      white-space: nowrap;
+    }
+    .nav-links a::after {
+      content: "";
+      position: absolute;
+      left: 0; bottom: 0;
+      width: 100%; height: 1px;
+      background: var(--blue-light);
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.4s var(--ease);
+    }
+    .nav-links a:hover { color: var(--ivory); }
+    .nav-links a:hover::after { transform: scaleX(1); transform-origin: left; }
+
+    .nav-contact-btn {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 9px 20px;
+      border: 1px solid var(--line-strong);
+      border-radius: 100px;
+      white-space: nowrap;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+    .nav-contact-btn:hover { background: var(--ivory); color: var(--bg); border-color: var(--ivory); }
+
+    /* Language switcher */
+    .lang-switch {
+      display: flex;
+      border: 1px solid var(--line-strong);
+      border-radius: 100px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--ivory-faint);
+      font-family: var(--font);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      padding: 8px 13px;
+      cursor: pointer;
+      transition: color 0.25s ease, background 0.25s ease;
+    }
+    .lang-btn:hover { color: var(--ivory); }
+    .lang-btn.active { background: var(--ivory); color: var(--bg); }
+    .lang-btn + .lang-btn { border-left: 1px solid var(--line); }
+
+    /* Mobile menu */
+    .menu-toggle {
+      display: none;
+      background: none;
+      border: none;
+      cursor: pointer;
+      width: 40px; height: 40px;
+      position: relative;
+      z-index: 110;
+    }
+    .menu-toggle span {
+      display: block;
+      width: 22px; height: 1.5px;
+      background: var(--ivory);
+      margin: 5px auto;
+      transition: transform 0.45s var(--ease), opacity 0.3s ease;
+    }
+    .menu-toggle.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+    .menu-toggle.open span:nth-child(2) { opacity: 0; }
+    .menu-toggle.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 105;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 0 clamp(24px, 8vw, 48px);
+      clip-path: circle(0% at calc(100% - 40px) 38px);
+      transition: clip-path 0.7s var(--ease);
+      pointer-events: none;
+      visibility: hidden;
+    }
+    .mobile-menu.open { clip-path: circle(150% at calc(100% - 40px) 38px); pointer-events: auto; visibility: visible; }
+    .mobile-menu a.mnav {
+      color: var(--ivory);
+      text-decoration: none;
+      font-size: clamp(32px, 9vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      padding: 14px 0;
+      border-bottom: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease, transform 0.5s var(--ease), color 0.3s ease;
+    }
+    .mobile-menu.open a.mnav { opacity: 1; transform: translateY(0); }
+    .mobile-menu.open a.mnav:nth-child(1) { transition-delay: 0.15s; }
+    .mobile-menu.open a.mnav:nth-child(2) { transition-delay: 0.22s; }
+    .mobile-menu.open a.mnav:nth-child(3) { transition-delay: 0.29s; }
+    .mobile-menu.open a.mnav:nth-child(4) { transition-delay: 0.36s; }
+    .mobile-menu a.mnav span.num { font-size: 13px; color: var(--blue-light); font-weight: 500; letter-spacing: 0.1em; }
+    .mobile-menu a.mnav:hover { color: var(--blue-light); }
+
+    .mobile-lang {
+      margin-top: 40px;
+      display: flex;
+      gap: 10px;
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.5s ease 0.44s, transform 0.5s var(--ease) 0.44s;
+    }
+    .mobile-menu.open .mobile-lang { opacity: 1; transform: translateY(0); }
+    .mobile-lang .lang-btn {
+      border: 1px solid var(--line-strong);
+      border-radius: 100px;
+      padding: 9px 18px;
+      font-size: 13px;
+    }
+    .mobile-lang .lang-btn.active { background: var(--ivory); color: var(--bg); border-color: var(--ivory); }
+
+    /* ============ HERO ============ */
+    .hero {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      position: relative;
+      padding: calc(var(--nav-h) + 40px) 24px 120px;
+      overflow: hidden;
+    }
+    .hero-bg { position: absolute; inset: 0; pointer-events: none; }
+    .hero-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(246,246,243,0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(246,246,243,0.035) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 30%, transparent 75%);
+    }
+    .hero-glow {
+      position: absolute;
+      left: 50%; top: 38%;
+      width: min(720px, 90vw);
+      height: min(720px, 90vw);
+      transform: translate(-50%, -50%);
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(37, 99, 235, 0.05) 40%, transparent 70%);
+      animation: breathe 9s ease-in-out infinite;
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 0.7; transform: translate(-50%, -50%) scale(1); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    .hero-emblem {
+      width: clamp(56px, 7vw, 76px);
+      margin-bottom: clamp(28px, 4vh, 44px);
+      opacity: 0;
+      animation: rise 1.2s var(--ease) 0.2s forwards;
+      filter: drop-shadow(0 0 24px rgba(59, 130, 246, 0.18));
+    }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(28px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-kicker {
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: rise 1.2s var(--ease) 0.35s forwards;
+    }
+
+    .hero h1 {
+      font-size: clamp(44px, 8.5vw, 108px);
+      font-weight: 600;
+      letter-spacing: -0.035em;
+      line-height: 1.04;
+      max-width: 14ch;
+      opacity: 0;
+      animation: rise 1.2s var(--ease) 0.5s forwards;
+    }
+    .hero h1 .accent { color: var(--blue-light); }
+
+    .hero-sub {
+      margin-top: 28px;
+      max-width: 560px;
+      font-size: clamp(15px, 1.6vw, 18px);
+      color: var(--ivory-dim);
+      font-weight: 400;
+      opacity: 0;
+      animation: rise 1.2s var(--ease) 0.68s forwards;
+    }
+
+    .hero-scroll {
+      position: absolute;
+      bottom: 40px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      opacity: 0;
+      animation: fadeIn 1.4s ease 1.6s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+    .hero-scroll span {
+      font-size: 11px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--ivory-faint);
+    }
+    .scroll-line { width: 1px; height: 52px; background: var(--line-strong); position: relative; overflow: hidden; }
+    .scroll-line::after {
+      content: "";
+      position: absolute;
+      top: -50%; left: 0;
+      width: 100%; height: 50%;
+      background: var(--blue-light);
+      animation: scrollDrop 2.2s var(--ease) infinite;
+    }
+    @keyframes scrollDrop { 0% { top: -50%; } 60%, 100% { top: 110%; } }
+
+    /* ============ SECTIONS ============ */
+    section { position: relative; }
+    .section-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: clamp(90px, 13vh, 150px) clamp(24px, 5vw, 56px);
+    }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      color: var(--blue-light);
+      margin-bottom: 28px;
+    }
+    .section-label::before { content: ""; width: 32px; height: 1px; background: var(--blue-light); }
+
+    .section-title {
+      font-size: clamp(34px, 5vw, 62px);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      max-width: 18ch;
+    }
+
+    .reveal { opacity: 0; transform: translateY(36px); transition: opacity 0.9s ease, transform 0.9s var(--ease); }
+    .reveal.in { opacity: 1; transform: translateY(0); }
+
+
+    /* ============ BUTTONS ============ */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+      font-family: var(--font); font-size: 14.5px; font-weight: 500;
+      padding: 14px 28px; border-radius: 100px;
+      border: 1px solid var(--line-strong);
+      color: var(--ivory); background: transparent;
+      text-decoration: none; cursor: pointer;
+      transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease, transform 0.45s var(--ease), box-shadow 0.45s var(--ease);
+    }
+    .btn svg { width: 16px; height: 16px; }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary { background: var(--blue); border-color: var(--blue); color: #fff; }
+    .btn-primary:hover { background: var(--blue-light); border-color: var(--blue-light); box-shadow: 0 10px 34px rgba(37,99,235,0.35); }
+    .btn-ghost:hover { background: var(--ivory); color: var(--bg); border-color: var(--ivory); }
+    .btn:focus-visible, summary:focus-visible, input:focus-visible, textarea:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px; }
+
+    .hero-actions {
+      margin-top: 40px; display: flex; flex-wrap: wrap; gap: 14px; justify-content: center;
+      opacity: 0; animation: rise 1.2s var(--ease) 0.85s forwards;
+    }
+
+    /* ============ ABOUT ============ */
+    .about { border-top: 1px solid var(--line); }
+    .about-text { margin-top: 36px; max-width: 70ch; font-size: clamp(17px, 1.9vw, 21px); line-height: 1.7; color: var(--ivory-dim); }
+    .facts { margin-top: clamp(48px, 7vh, 80px); display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .fact { border: 1px solid var(--line); border-radius: 20px; padding: 28px; background: linear-gradient(180deg, rgba(246,246,243,0.03), rgba(246,246,243,0)); transition: border-color 0.4s ease, transform 0.5s var(--ease); }
+    .fact:hover { border-color: rgba(59,130,246,0.5); transform: translateY(-4px); }
+    .fact-n { font-size: clamp(28px, 3.4vw, 40px); font-weight: 600; letter-spacing: -0.025em; color: var(--blue-light); }
+    .fact-t { margin-top: 8px; color: var(--ivory-dim); font-size: 15px; }
+    .stack { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .stack span { font-size: 13px; letter-spacing: 0.04em; padding: 8px 16px; border: 1px solid var(--line-strong); border-radius: 100px; color: var(--ivory-dim); }
+
+    /* ============ SERVICES ============ */
+    .services, .faq, .contact { border-top: 1px solid var(--line); background: var(--bg-raised); }
+    .pricing { border-top: 1px solid var(--line); }
+    .svc-intro { margin-top: 28px; max-width: 64ch; color: var(--ivory-dim); font-size: 16.5px; line-height: 1.75; }
+    .svc-list { margin-top: clamp(56px, 8vh, 90px); display: flex; flex-direction: column; gap: clamp(56px, 9vh, 110px); }
+    .svc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 88px); align-items: center; }
+    .svc.flip .svc-text { order: 2; }
+    .svc-num { font-size: 13px; color: var(--blue-light); letter-spacing: 0.2em; font-weight: 500; margin-bottom: 16px; }
+    .svc h3 { font-size: clamp(30px, 4vw, 48px); font-weight: 600; letter-spacing: -0.03em; margin-bottom: 20px; }
+    .svc-text > p:not(.svc-num) { color: var(--ivory-dim); font-size: 16px; line-height: 1.8; margin-bottom: 30px; max-width: 48ch; }
+
+    .visual {
+      min-height: 300px; border: 1px solid var(--line); border-radius: 24px;
+      background: radial-gradient(circle at 70% 20%, rgba(37,99,235,0.16), transparent 60%), var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 28px; overflow: hidden;
+    }
+    .chat { width: min(300px, 100%); display: flex; flex-direction: column; gap: 10px; }
+    .bub { padding: 10px 16px; border-radius: 18px; font-size: 14px; max-width: 80%; }
+    .bub.them { align-self: flex-end; background: var(--blue); color: #fff; border-bottom-right-radius: 5px; }
+    .bub.me { align-self: flex-start; background: rgba(246,246,243,0.09); border-bottom-left-radius: 5px; }
+    .bub.ok { color: #86EFAC; }
+    .chips { display: flex; gap: 8px; flex-wrap: wrap; }
+    .chips span { font-size: 12.5px; padding: 7px 14px; border: 1px solid var(--line-strong); border-radius: 100px; color: var(--ivory-dim); }
+
+    .browser { width: min(360px, 100%); border: 1px solid var(--line-strong); border-radius: 14px; overflow: hidden; background: var(--bg-raised); }
+    .browser .bar { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+    .browser .bar i { width: 8px; height: 8px; border-radius: 50%; background: var(--line-strong); }
+    .browser .bar b { flex: 1; height: 14px; margin-left: 10px; border-radius: 100px; background: rgba(246,246,243,0.07); }
+    .browser .pg { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+    .pg .b1 { height: 70px; border-radius: 10px; background: linear-gradient(120deg, var(--blue), rgba(59,130,246,0.25)); }
+    .pg .row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+    .pg .c { height: 54px; border-radius: 8px; background: rgba(246,246,243,0.07); }
+    .pg .b2 { height: 10px; width: 80%; border-radius: 6px; background: rgba(246,246,243,0.1); }
+    .pg .b3 { height: 10px; width: 55%; border-radius: 6px; background: rgba(246,246,243,0.07); }
+
+    .code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 13.5px; line-height: 1.75; color: var(--ivory-dim); white-space: pre; overflow-x: auto; max-width: 100%; }
+    .code .k { color: var(--blue-light); font-weight: 600; }
+    .code .p { color: #C4B5FD; }
+    .code .s { color: #86EFAC; }
+    .code .n { color: #FCD34D; }
+
+    /* ============ PRICING ============ */
+    .price-grid { margin-top: clamp(48px, 7vh, 80px); display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; align-items: stretch; }
+    .price-card {
+      position: relative; display: flex; flex-direction: column;
+      border: 1px solid var(--line); border-radius: 22px; padding: 30px 26px 28px;
+      background: linear-gradient(180deg, rgba(246,246,243,0.03), rgba(246,246,243,0));
+      transition: border-color 0.4s ease, transform 0.5s var(--ease), box-shadow 0.5s var(--ease);
+    }
+    .price-card:hover { transform: translateY(-6px); border-color: rgba(59,130,246,0.55); }
+    .price-card.featured { border-color: rgba(59,130,246,0.6); box-shadow: 0 0 44px rgba(37,99,235,0.16); }
+    .price-badge { position: absolute; top: -12px; left: 26px; font-size: 11.5px; font-weight: 600; letter-spacing: 0.08em; padding: 5px 12px; border-radius: 100px; background: var(--blue); color: #fff; }
+    .price-card h3 { font-size: 20px; font-weight: 600; letter-spacing: -0.015em; }
+    .price-amount { margin-top: 22px; font-size: clamp(30px, 3vw, 38px); font-weight: 600; letter-spacing: -0.03em; color: var(--ivory); white-space: nowrap; }
+    .price-once { margin-top: 4px; font-size: 13px; color: var(--ivory-faint); }
+    .price-desc { margin: 16px 0 28px; color: var(--ivory-dim); font-size: 14.5px; line-height: 1.7; flex: 1; }
+    .price-card .btn { width: 100%; }
+
+    /* ============ FAQ ============ */
+    .section-inner.narrow { max-width: 860px; }
+    .faq-list { margin-top: clamp(40px, 6vh, 64px); border-top: 1px solid var(--line); }
+    .faq-item { border-bottom: 1px solid var(--line); }
+    .faq-item summary {
+      list-style: none; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+      padding: 24px 4px; font-size: clamp(16px, 1.8vw, 19px); font-weight: 500; letter-spacing: -0.01em;
+      transition: color 0.3s ease;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary:hover { color: var(--blue-light); }
+    .faq-item summary i { position: relative; width: 16px; height: 16px; flex-shrink: 0; }
+    .faq-item summary i::before, .faq-item summary i::after { content: ""; position: absolute; background: currentColor; left: 0; top: 50%; width: 100%; height: 1.5px; transition: transform 0.4s var(--ease); }
+    .faq-item summary i::after { transform: rotate(90deg); }
+    .faq-item[open] summary { color: var(--blue-light); }
+    .faq-item[open] summary i::after { transform: rotate(0deg); }
+    .faq-item p { padding: 0 4px 26px; color: var(--ivory-dim); font-size: 15.5px; line-height: 1.8; max-width: 66ch; animation: faqIn 0.5s var(--ease); }
+    @keyframes faqIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+    /* ============ CHANNEL ============ */
+    .channel-card {
+      display: flex; align-items: center; justify-content: space-between; gap: 28px; flex-wrap: wrap;
+      border: 1px solid var(--line-strong); border-radius: 24px; padding: clamp(28px, 4vw, 48px);
+      background: radial-gradient(circle at 90% 0%, rgba(37,99,235,0.2), transparent 55%), var(--bg-raised);
+    }
+    .channel-card h3 { font-size: clamp(24px, 3vw, 34px); font-weight: 600; letter-spacing: -0.025em; }
+    .channel-card p { margin-top: 8px; color: var(--ivory-dim); }
+
+    /* ============ CONTACT ============ */
+    .contact-grid { margin-top: clamp(44px, 6vh, 72px); display: grid; grid-template-columns: 1.15fr 0.85fr; gap: clamp(28px, 5vw, 64px); align-items: start; }
+    .form { display: flex; flex-direction: column; gap: 18px; }
+    .form label span { display: block; font-size: 13px; color: var(--ivory-faint); letter-spacing: 0.04em; margin-bottom: 8px; }
+    .form input, .form textarea {
+      width: 100%; font-family: var(--font); font-size: 15.5px; color: var(--ivory);
+      background: var(--bg); border: 1px solid var(--line-strong); border-radius: 14px; padding: 15px 18px; resize: vertical;
+      transition: border-color 0.3s ease, background 0.3s ease;
+    }
+    .form input::placeholder, .form textarea::placeholder { color: var(--ivory-faint); }
+    .form input:hover, .form textarea:hover { border-color: rgba(246,246,243,0.28); }
+    .form input:focus, .form textarea:focus { border-color: var(--blue-light); outline: none; }
+    .form .btn { align-self: flex-start; }
+    .form-hint { font-size: 13px; color: var(--ivory-faint); line-height: 1.6; max-width: 52ch; }
+    .info { border: 1px solid var(--line); border-radius: 22px; padding: clamp(26px, 3vw, 38px); background: linear-gradient(180deg, rgba(246,246,243,0.03), rgba(246,246,243,0)); }
+    .info h3 { font-size: 22px; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 22px; }
+    .info dl > div { padding: 16px 0; border-top: 1px solid var(--line); }
+    .info dt { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 6px; }
+    .info dd { color: var(--ivory); font-size: 15.5px; }
+    .info a { color: var(--ivory); text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: color 0.3s ease, border-color 0.3s ease; }
+    .info a:hover { color: var(--blue-light); border-color: var(--blue-light); }
+
+    .contact-wrap { text-align: center; display: flex; flex-direction: column; align-items: center; }
+    .contact .section-label { justify-content: center; }
+    .contact .section-label::after { content: ""; width: 32px; height: 1px; background: var(--blue-light); }
+    .contact .section-title { max-width: 18ch; }
+    .contact-sub { margin-top: 24px; color: var(--ivory-dim); max-width: 520px; font-size: 16px; }
+    .contact-card { margin-top: clamp(40px, 6vh, 60px); border: 1px solid var(--line); border-radius: 20px; padding: clamp(32px, 5vw, 52px); max-width: 560px; width: 100%; background: linear-gradient(180deg, rgba(246,246,243,0.03), rgba(246,246,243,0)); }
+    .contact-placeholder { font-size: 15px; color: var(--ivory-dim); line-height: 1.8; }
+    .contact-placeholder .muted { color: var(--ivory-faint); font-size: 13.5px; display: block; margin-top: 12px; }
+
+    .contact-list { text-align: left; margin-bottom: 30px; }
+    .contact-list > div { padding: 18px 0; border-top: 1px solid var(--line); }
+    .contact-list > div:first-child { border-top: none; padding-top: 0; }
+    .contact-list dt { font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--blue-light); margin-bottom: 6px; }
+    .contact-list dd { font-size: clamp(16px, 2vw, 19px); word-break: break-word; }
+    .contact-list a { color: var(--ivory); text-decoration: none; border-bottom: 1px solid var(--line-strong); transition: color 0.3s ease, border-color 0.3s ease; }
+    .contact-list a:hover { color: var(--blue-light); border-color: var(--blue-light); }
+
+    /* ============ FOOTER ============ */
+    footer { border-top: 1px solid var(--line); padding: clamp(48px, 7vh, 72px) clamp(24px, 5vw, 56px) 40px; }
+    .footer-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 40px;
+    }
+    .footer-brand { display: flex; align-items: center; gap: 16px; }
+    .footer-brand svg { height: 34px; width: auto; }
+    .footer-brand p {
+      font-size: 13px;
+      color: var(--ivory-faint);
+      max-width: 34ch;
+      margin-left: 8px;
+      padding-left: 24px;
+      border-left: 1px solid var(--line);
+    }
+    .footer-meta { font-size: 12.5px; color: var(--ivory-faint); letter-spacing: 0.05em; text-align: right; }
+    .footer-meta .foot-links { margin-bottom: 12px; display: flex; gap: 24px; justify-content: flex-end; }
+    .footer-meta a { color: var(--ivory-dim); text-decoration: none; font-size: 13px; transition: color 0.3s ease; }
+    .footer-meta a:hover { color: var(--blue-light); }
+
+    /* ============ YANGI YIL QORI ============ */
+    #snow {
+      position: fixed;
+      inset: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 90;
+    }
+    footer { padding-bottom: clamp(96px, 13vh, 124px); }
+
+    .snow-toggle {
+      position: fixed;
+      right: clamp(14px, 2.5vw, 28px);
+      bottom: clamp(14px, 2.5vw, 28px);
+      z-index: 96;
+      width: 48px; height: 48px;
+      border-radius: 50%;
+      border: 1px solid var(--line-strong);
+      background: rgba(18, 20, 24, 0.72);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      color: var(--ivory);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 0 rgba(59, 130, 246, 0);
+      transition: border-color 0.35s ease, box-shadow 0.45s var(--ease), background 0.35s ease, transform 0.45s var(--ease), color 0.35s ease;
+    }
+    .snow-toggle:hover { transform: scale(1.08); border-color: var(--blue-light); }
+    .snow-toggle:focus-visible { outline: 2px solid var(--blue-light); outline-offset: 3px; }
+    .snow-toggle svg { width: 22px; height: 22px; transition: transform 0.9s var(--ease); }
+    .snow-toggle[aria-pressed="true"] {
+      border-color: rgba(59, 130, 246, 0.55);
+      box-shadow: 0 0 22px rgba(59, 130, 246, 0.28);
+      color: #DCE8FF;
+    }
+    .snow-toggle[aria-pressed="true"]:hover svg { transform: rotate(60deg); }
+    .snow-toggle[aria-pressed="false"] { color: var(--ivory-faint); }
+    .snow-toggle .slash {
+      stroke: var(--ivory);
+      stroke-dasharray: 26; stroke-dashoffset: 26;
+      transition: stroke-dashoffset 0.5s var(--ease);
+    }
+    .snow-toggle[aria-pressed="false"] .slash { stroke-dashoffset: 0; }
+
+
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1080px) {
+      .price-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 980px) {
+      .nav-links, .nav-contact-btn, .nav > .lang-switch { display: none; }
+      .menu-toggle { display: block; }
+      .facts { grid-template-columns: 1fr; }
+      .svc { grid-template-columns: 1fr; }
+      .svc.flip .svc-text { order: 0; }
+      .contact-grid { grid-template-columns: 1fr; }
+      .footer-inner { flex-direction: column; }
+      .footer-meta { text-align: left; }
+      .footer-meta .foot-links { justify-content: flex-start; flex-wrap: wrap; gap: 8px 22px; }
+    }
+    @media (max-width: 600px) {
+      .price-grid { grid-template-columns: 1fr; }
+      .hero-actions .btn { width: 100%; }
+    }
+    @media (max-width: 520px) {
+      :root { --nav-h: 66px; }
+      .snow-toggle { width: 44px; height: 44px; }
+    }
+
+    /* ============ REDUCED MOTION ============ */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <button class="snow-toggle" id="snowToggle" type="button" aria-pressed="true" title="Qorni o‘chirish" aria-label="Qorni o‘chirish">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 2v20M3.34 7l17.32 10M3.34 17L20.66 7"/>
+      <path d="M9.5 3.8L12 6.3l2.5-2.5M9.5 20.2L12 17.7l2.5 2.5M4 10.2l3.4.9-.9 3.4M20 13.8l-3.4-.9.9-3.4M4 13.8l3.4-.9-.9-3.4M20 10.2l-3.4.9.9 3.4"/>
+      <path class="slash" d="M4 4l16 16"/>
+    </svg>
+  </button>
+
+  <!-- ============ NAVIGATION ============ -->
+  <nav class="nav" id="nav">
+    <a href="#top" class="nav-logo" aria-label="CODEV">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="160" height="40" aria-hidden="true">
+        <g fill="#F6F6F3">
+          <path d="M 70.8 18.2 A 38 38 0 0 0 18.2 70.8 L 27.7 61.3 A 25 25 0 0 1 61.3 27.7 Z"/>
+          <path d="M 29.2 81.8 A 38 38 0 0 0 81.8 29.2 L 72.3 38.7 A 25 25 0 0 1 38.7 72.3 Z"/>
+        </g>
+        <rect x="39" y="39" width="22" height="22" rx="4" transform="rotate(45 50 50)" fill="#3B82F6"/>
+        <text x="116" y="68" font-family="'Inter', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="52" letter-spacing="8" fill="#F6F6F3">CODEV</text>
+      </svg>
+    </a>
+    <div class="nav-right">
+      <ul class="nav-links">
+        <li><a href="#services" data-i18n="nav.services">Xizmatlar</a></li>
+        <li><a href="#pricing" data-i18n="nav.pricing">Takliflar</a></li>
+        <li><a href="#faq" data-i18n="nav.faq">Savollar</a></li>
+        <li><a href="#contact" data-i18n="nav.contact">Aloqa</a></li>
+      </ul>
+      <div class="lang-switch" role="group" aria-label="Language / Til / Язык">
+        <button class="lang-btn active" data-lang="uz">UZ</button>
+        <button class="lang-btn" data-lang="en">EN</button>
+        <button class="lang-btn" data-lang="ru">RU</button>
+      </div>
+      <a href="https://t.me/akramxonov_a" target="_blank" rel="noopener" class="nav-contact-btn" data-i18n="nav.cta">Bog‘lanish</a>
+    </div>
+    <button class="menu-toggle" id="menuToggle" aria-label="Menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </nav>
+
+  <div class="mobile-menu" id="mobileMenu">
+    <a class="mnav" href="#services"><span data-i18n="nav.services">Xizmatlar</span><span class="num">01</span></a>
+    <a class="mnav" href="#pricing"><span data-i18n="nav.pricing">Takliflar</span><span class="num">02</span></a>
+    <a class="mnav" href="#faq"><span data-i18n="nav.faq">Savollar</span><span class="num">03</span></a>
+    <a class="mnav" href="#contact"><span data-i18n="nav.contact">Aloqa</span><span class="num">04</span></a>
+    <div class="mobile-lang lang-switch" role="group" aria-label="Language / Til / Язык">
+      <button class="lang-btn active" data-lang="uz">UZ</button>
+      <button class="lang-btn" data-lang="en">EN</button>
+      <button class="lang-btn" data-lang="ru">RU</button>
+    </div>
+  </div>
+
+  <!-- ============ HERO ============ -->
+  <header class="hero" id="top">
+    <div class="hero-bg"><div class="hero-grid"></div><div class="hero-glow"></div></div>
+    <svg class="hero-emblem" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" aria-hidden="true">
+      <g fill="#F6F6F3">
+        <path d="M 70.8 18.2 A 38 38 0 0 0 18.2 70.8 L 27.7 61.3 A 25 25 0 0 1 61.3 27.7 Z"/>
+        <path d="M 29.2 81.8 A 38 38 0 0 0 81.8 29.2 L 72.3 38.7 A 25 25 0 0 1 38.7 72.3 Z"/>
+      </g>
+      <rect x="39" y="39" width="22" height="22" rx="4" transform="rotate(45 50 50)" fill="#3B82F6"/>
+    </svg>
+    <p class="hero-kicker" data-i18n="hero.kicker">CODEV · Dasturlash xizmati</p>
+    <h1 data-i18n="hero.title" data-i18n-html>Web-<span class="accent">Hunarmand</span></h1>
+    <p class="hero-sub" data-i18n="hero.sub">Telegram botlar, web-saytlar, WebApp va API larni ishlab chiqarish xizmati</p>
+    <div class="hero-actions">
+      <a href="#contact" class="btn btn-primary" data-i18n="hero.cta1">Hoziroq bog‘laning</a>
+      <a href="#services" class="btn btn-ghost" data-i18n="hero.cta2">Xizmatlar</a>
+    </div>
+    <a href="#about" class="hero-scroll" aria-label="Scroll">
+      <span data-i18n="hero.scroll">Pastga</span>
+      <div class="scroll-line"></div>
+    </a>
+  </header>
+
+  <!-- ============ ABOUT IT ============ -->
+  <section class="about" id="about">
+    <div class="section-inner">
+      <p class="section-label reveal" data-i18n="about.label">IT haqida</p>
+      <h2 class="section-title reveal" data-i18n="about.title">IT ning biznes va kundalik hayotimizdagi o‘rni</h2>
+      <p class="about-text reveal" data-i18n="about.p">IT texnologiyalari hayotimizning har bir sohasiga kirib kelgan. Ular orqali bizneslar samaradorligini oshirmoqda, hayotimiz esa yanada qulayroq bo‘lib bormoqda. Bugun ITsiz ishlashni tasavvur qilish qiyin. Texnologiyalar dunyoni yaqinlashtiryapti, imkoniyatlar esa cheksiz bo‘lib qolmoqda.</p>
+      <div class="facts">
+        <div class="fact reveal"><p class="fact-n" data-i18n="fact.1n">3–7 kun</p><p class="fact-t" data-i18n="fact.1t">o‘rtacha miqyosdagi loyiha muddati</p></div>
+        <div class="fact reveal"><p class="fact-n" data-i18n="fact.2n">4 yo‘nalish</p><p class="fact-t" data-i18n="fact.2t">Telegram bot, web-sayt, WebApp va API</p></div>
+        <div class="fact reveal"><p class="fact-n" data-i18n="fact.3n">Yordam</p><p class="fact-t" data-i18n="fact.3t">ishga tushgandan keyin ham texnik qo‘llab-quvvatlash</p></div>
+      </div>
+      <div class="stack reveal" aria-label="Tech stack">
+        <span>HTML</span><span>CSS</span><span>JavaScript</span><span>PHP</span><span>MySQL</span><span>Telegram API</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ SERVICES ============ -->
+  <section class="services" id="services">
+    <div class="section-inner">
+      <p class="section-label reveal" data-i18n="svc.label">Xizmatlar</p>
+      <h2 class="section-title reveal" data-i18n="svc.title">IT dunyosiga xush kelibsiz!</h2>
+      <p class="svc-intro reveal" data-i18n="svc.intro">Texnologiyaning eng so‘nggi yutuqlari bilan tanishing va fikrlaringizni hayotga tatbiq eting! Ajoyib Telegram botlari, zamonaviy veb-ilovalar va mukammal API'lar yaratishda yordam beramiz. Muammolarga HTML, CSS, JavaScript, PHP va MySQL texnologiyalari bilan yechim topamiz.</p>
+
+      <div class="svc-list">
+        <article class="svc reveal">
+          <div class="svc-text">
+            <p class="svc-num">01</p>
+            <h3 data-i18n="svc.bot.t">Telegram Bot</h3>
+            <p data-i18n="svc.bot.p">Telegram botlari — Telegram platformasida avtomatik ishlash uchun yaratilgan dasturiy ta'minot. Ular foydalanuvchilar bilan muloqot qiladi, ma'lumotlarni qayta ishlaydi va turli vazifalarni bajaradi: buyurtma qabul qilish, xabar yuborish, to‘lov, hisobot va boshqalar.</p>
+            <a href="#contact" class="btn btn-ghost" data-i18n="svc.order">Buyurtma berish</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <div class="chat">
+              <div class="bub them">/start</div>
+              <div class="bub me">Hello! 👋</div>
+              <div class="chips"><span>Menu</span><span>Order</span><span>Pay</span></div>
+              <div class="bub me ok">✓ OK</div>
+            </div>
+          </div>
+        </article>
+
+        <article class="svc flip reveal">
+          <div class="svc-text">
+            <p class="svc-num">02</p>
+            <h3 data-i18n="svc.app.t">WebApp</h3>
+            <p data-i18n="svc.app.p">WebApp — internet orqali, veb-brauzerda ishlaydigan dasturiy ta'minot. Mobil qurilmadan tortib kompyuterlargacha keng qo‘llaniladi va platformadan mustaqil: Windows, macOS, Linux, iOS va Android'da bir xil ishlaydi.</p>
+            <a href="#contact" class="btn btn-ghost" data-i18n="svc.order">Buyurtma berish</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <div class="browser">
+              <div class="bar"><i></i><i></i><i></i><b></b></div>
+              <div class="pg">
+                <div class="b1"></div>
+                <div class="row"><div class="c"></div><div class="c"></div><div class="c"></div></div>
+                <div class="b2"></div><div class="b3"></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="svc reveal">
+          <div class="svc-text">
+            <p class="svc-num">03</p>
+            <h3 data-i18n="svc.api.t">API</h3>
+            <p data-i18n="svc.api.p">API (Application Programming Interface) — dasturiy komponentlar o‘rtasida muloqot qilish uchun interfeys. U bir tizimning funksiya va ma'lumotlarini boshqa tizimlar bilan bog‘lash, integratsiya qilish imkonini beradi.</p>
+            <a href="#contact" class="btn btn-ghost" data-i18n="svc.order">Buyurtma berish</a>
+          </div>
+          <div class="visual" aria-hidden="true">
+            <pre class="code"><span class="k">GET</span> /api/orders/128
+
+{
+  <span class="p">"id"</span>: <span class="n">128</span>,
+  <span class="p">"status"</span>: <span class="s">"paid"</span>,
+  <span class="p">"total"</span>: <span class="n">49.90</span>,
+  <span class="p">"source"</span>: <span class="s">"telegram"</span>
+}</pre>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ PRICING ============ -->
+  <section class="pricing" id="pricing">
+    <div class="section-inner">
+      <p class="section-label reveal" data-i18n="price.label">Maxsus takliflar</p>
+      <h2 class="section-title reveal" data-i18n="price.title">Buyurtma turlari</h2>
+      <p class="svc-intro reveal" data-i18n="price.sub">Narx loyiha hajmi, funksionallik, dizayn talablari va muddatga bog‘liq — talablar muhokama qilingach, to‘liq smeta tuziladi.</p>
+      <div class="price-grid">
+        <article class="price-card reveal">
+          
+          <h3 data-i18n="price.1t">Telegram bot</h3>
+          <p class="price-desc" data-i18n="price.1p">Har qanday murakkablikdagi Telegram botlarga buyurtma bering.</p>
+          <a href="#contact" class="btn btn-ghost" data-i18n="price.accept">Qabul qilish!</a>
+        </article>
+        <article class="price-card reveal">
+          
+          <h3 data-i18n="price.2t">Web-sayt</h3>
+          <p class="price-desc" data-i18n="price.2p">O‘zingiz yoki biznesingiz haqida maxsus web-saytlarga buyurtma bering.</p>
+          <a href="#contact" class="btn btn-ghost" data-i18n="price.accept">Qabul qilish!</a>
+        </article>
+        <article class="price-card reveal">
+          
+          <h3 data-i18n="price.3t">API ishlab chiqish</h3>
+          <p class="price-desc" data-i18n="price.3p">Muayyan vazifani bajaruvchi API larni ishlab chiqish yoki tayyor vazifaga yo‘naltirilgan API larga buyurtma bering.</p>
+          <a href="#contact" class="btn btn-ghost" data-i18n="price.accept">Qabul qilish!</a>
+        </article>
+        <article class="price-card featured reveal">
+          <span class="price-badge" data-i18n="price.badge">Eng to‘liq</span>
+          <h3 data-i18n="price.4t">Full Stack</h3>
+          <p class="price-desc" data-i18n="price.4p">Muayyan vazifa yoki talabni bajaruvchi to‘liq web-sahifa (FullStack) ga buyurtma bering.</p>
+          <a href="#contact" class="btn btn-primary" data-i18n="price.accept">Qabul qilish!</a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FAQ ============ -->
+  <section class="faq" id="faq">
+    <div class="section-inner narrow">
+      <p class="section-label reveal" data-i18n="faq.label">Savol-javob</p>
+      <h2 class="section-title reveal" data-i18n="faq.title">Ko‘p beriladigan savollar</h2>
+      <div class="faq-list">
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q1">Buyurtmalar qancha vaqt ichida tayyor bo‘ladi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a1">Bu asosan buyurtma turi, kengligi, mukammalligi va qanday muammolarni hal qilishiga bog‘liq. Odatda o‘rtacha miqyosdagi buyurtma 3–7 kun ichida tayyorlanib, mijozga topshiriladi.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q2">Siz bilan qanday bog‘lanishim mumkin?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a2">Telegram orqali yoki email'ga xat yuborishingiz mumkin. Qolaversa, sahifaning pastida bog‘lanish uchun alohida bo‘lim ham mavjud.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q3">Narxi qancha bo‘ladi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a3">Narx loyiha hajmi, funksionallik, dizayn talablari va muddatga bog‘liq. Loyihaning barcha talablari muhokama qilingach, to‘liq smeta tuziladi. Bosqichma-bosqich to‘lov rejasini ham kelishib olish mumkin.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q4">Loyiha davomida o‘zgartirishlar kiritsam bo‘ladimi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a4">Ha, bo‘ladi, lekin bu jarayonni sekinlashtirishi va narxga ta'sir qilishi mumkin. O‘zgartirishlar oldindan kelishilgan muddat va byudjet doirasida amalga oshiriladi.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q5">Sayt yoki dastur qanday texnologiyalarda ishlab chiqiladi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a5">Bu loyiha talablariga bog‘liq. Ko‘pincha HTML, CSS, JavaScript, PHP va MySQL kabi texnologiyalardan foydalaniladi. Agar maxsus texnologiya yoki platforma kerak bo‘lsa, uni birga muhokama qilamiz.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q6">Loyihani yangilash yoki kengaytirish kerak bo‘lsa, bog‘lanishim mumkinmi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a6">Ha, albatta. Loyiha tayyor bo‘lgandan keyin ham uni yangilash yoki kengaytirish mumkin. Bunda o‘zgarishlar uchun hajmiga qarab haq olinadi.</p>
+        </details>
+        <details class="faq-item reveal">
+          <summary><span data-i18n="faq.q7">Ishga tushgandan keyin ham texnik yordam ko‘rsatiladimi?</span><i aria-hidden="true"></i></summary>
+          <p data-i18n="faq.a7">Ha, loyiha ishga tushgandan so‘ng ham texnik yordam ko‘rsatiladi. Texnik yordam va qo‘llab-quvvatlash shartlari oldindan kelishib olinadi.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ CONTACT ============ -->
+  <section class="contact" id="contact">
+    <div class="section-inner">
+      <div class="contact-wrap">
+        <p class="section-label reveal" data-i18n="contact.label">Aloqa</p>
+        <h2 class="section-title reveal" data-i18n="contact.title">Loyihangizni boshlaymizmi?</h2>
+        <p class="contact-sub reveal" data-i18n="contact.sub">Veb-sayt, Telegram bot, WebApp yoki API kerakmi? G‘oyangizni ayting — birgalikda amalga oshiramiz.</p>
+        <div class="contact-card reveal">
+          <dl class="contact-list">
+            <div><dt data-i18n="info.tg">Telegram</dt><dd><a href="https://t.me/akramxonov_a" target="_blank" rel="noopener">@akramxonov_a</a></dd></div>
+            <div><dt data-i18n="info.phone">Telefon</dt><dd><a href="tel:+998935369500">+998 93 536 95 00</a></dd></div>
+            <div><dt data-i18n="info.email">Email</dt><dd><a href="mailto:ahliddinakramxonov@gmail.com">ahliddinakramxonov@gmail.com</a></dd></div>
+          </dl>
+          <a href="https://t.me/akramxonov_a" target="_blank" rel="noopener" class="btn btn-primary"><span data-i18n="contact.cta">Telegramda yozish</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M17 7H8M17 7v9"/></svg></a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FOOTER ============ -->
+  <footer>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100" width="150" height="37.5" aria-hidden="true">
+        <g fill="#F6F6F3">
+          <path d="M 70.8 18.2 A 38 38 0 0 0 18.2 70.8 L 27.7 61.3 A 25 25 0 0 1 61.3 27.7 Z"/>
+          <path d="M 29.2 81.8 A 38 38 0 0 0 81.8 29.2 L 72.3 38.7 A 25 25 0 0 1 38.7 72.3 Z"/>
+        </g>
+        <rect x="39" y="39" width="22" height="22" rx="4" transform="rotate(45 50 50)" fill="#3B82F6"/>
+        <text x="116" y="68" font-family="'Inter', 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" font-weight="600" font-size="52" letter-spacing="8" fill="#F6F6F3">CODEV</text>
+      </svg>
+        <p data-i18n="footer.desc">Telegram botlar, web-saytlar, WebApp va API ishlab chiqarish xizmati.</p>
+      </div>
+      <div class="footer-meta">
+        <div class="foot-links">
+          <a href="#services" data-i18n="nav.services">Xizmatlar</a>
+          <a href="#pricing" data-i18n="nav.pricing">Takliflar</a>
+          <a href="#faq" data-i18n="nav.faq">Savollar</a>
+          <a href="#contact" data-i18n="nav.contact">Aloqa</a>
+        </div>
+        <p data-i18n="footer.rights">© {y} CODEV. Barcha huquqlar himoyalangan.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /* ==================== I18N ==================== */
+    const YEAR = new Date().getFullYear();
+
+    const T = {
+      uz: {
+        "meta.title": "CODEV — Telegram botlar, web-saytlar, WebApp va API",
+        "meta.desc": "Telegram botlar, web-saytlar, WebApp va API larni ishlab chiqarish xizmati. O‘rtacha loyiha 3–7 kun ichida tayyor.",
+        "nav.services": "Xizmatlar",
+        "nav.pricing": "Takliflar",
+        "nav.faq": "Savollar",
+        "nav.contact": "Aloqa",
+        "nav.cta": "Bog‘lanish",
+        "hero.kicker": "CODEV · Dasturlash xizmati",
+        "hero.title": "Web-<span class=\"accent\">Hunarmand</span>",
+        "hero.sub": "Telegram botlar, web-saytlar, WebApp va API larni ishlab chiqarish xizmati",
+        "hero.cta1": "Hoziroq bog‘laning",
+        "hero.cta2": "Xizmatlar",
+        "hero.scroll": "Pastga",
+        "about.label": "IT haqida",
+        "about.title": "IT ning biznes va kundalik hayotimizdagi o‘rni",
+        "about.p": "IT texnologiyalari hayotimizning har bir sohasiga kirib kelgan. Ular orqali bizneslar samaradorligini oshirmoqda, hayotimiz esa yanada qulayroq bo‘lib bormoqda. Bugun ITsiz ishlashni tasavvur qilish qiyin. Texnologiyalar dunyoni yaqinlashtiryapti, imkoniyatlar esa cheksiz bo‘lib qolmoqda.",
+        "fact.1n": "3–7 kun",
+        "fact.1t": "o‘rtacha miqyosdagi loyiha muddati",
+        "fact.2n": "4 yo‘nalish",
+        "fact.2t": "Telegram bot, web-sayt, WebApp va API",
+        "fact.3n": "Yordam",
+        "fact.3t": "ishga tushgandan keyin ham texnik qo‘llab-quvvatlash",
+        "svc.label": "Xizmatlar",
+        "svc.title": "IT dunyosiga xush kelibsiz!",
+        "svc.intro": "Texnologiyaning eng so‘nggi yutuqlari bilan tanishing va fikrlaringizni hayotga tatbiq eting! Ajoyib Telegram botlari, zamonaviy veb-ilovalar va mukammal API'lar yaratishda yordam beramiz. Muammolarga HTML, CSS, JavaScript, PHP va MySQL texnologiyalari bilan yechim topamiz.",
+        "svc.order": "Buyurtma berish",
+        "svc.bot.t": "Telegram Bot",
+        "svc.bot.p": "Telegram botlari — Telegram platformasida avtomatik ishlash uchun yaratilgan dasturiy ta'minot. Ular foydalanuvchilar bilan muloqot qiladi, ma'lumotlarni qayta ishlaydi va turli vazifalarni bajaradi: buyurtma qabul qilish, xabar yuborish, to‘lov, hisobot va boshqalar.",
+        "svc.app.t": "WebApp",
+        "svc.app.p": "WebApp — internet orqali, veb-brauzerda ishlaydigan dasturiy ta'minot. Mobil qurilmadan tortib kompyuterlargacha keng qo‘llaniladi va platformadan mustaqil: Windows, macOS, Linux, iOS va Android'da bir xil ishlaydi.",
+        "svc.api.t": "API",
+        "svc.api.p": "API (Application Programming Interface) — dasturiy komponentlar o‘rtasida muloqot qilish uchun interfeys. U bir tizimning funksiya va ma'lumotlarini boshqa tizimlar bilan bog‘lash, integratsiya qilish imkonini beradi.",
+        "price.label": "Maxsus takliflar",
+        "price.title": "Buyurtma turlari",
+        "price.sub": "Narx loyiha hajmi, funksionallik, dizayn talablari va muddatga bog‘liq — talablar muhokama qilingach, to‘liq smeta tuziladi.",
+        "price.accept": "Qabul qilish!",
+        "price.badge": "Eng to‘liq",
+        "price.1t": "Telegram bot",
+        "price.1p": "Har qanday murakkablikdagi Telegram botlarga buyurtma bering.",
+        "price.2t": "Web-sayt",
+        "price.2p": "O‘zingiz yoki biznesingiz haqida maxsus web-saytlarga buyurtma bering.",
+        "price.3t": "API ishlab chiqish",
+        "price.3p": "Muayyan vazifani bajaruvchi API larni ishlab chiqish yoki tayyor vazifaga yo‘naltirilgan API larga buyurtma bering.",
+        "price.4t": "Full Stack",
+        "price.4p": "Muayyan vazifa yoki talabni bajaruvchi to‘liq web-sahifa (FullStack) ga buyurtma bering.",
+        "faq.label": "Savol-javob",
+        "faq.title": "Ko‘p beriladigan savollar",
+        "faq.q1": "Buyurtmalar qancha vaqt ichida tayyor bo‘ladi?",
+        "faq.a1": "Bu asosan buyurtma turi, kengligi, mukammalligi va qanday muammolarni hal qilishiga bog‘liq. Odatda o‘rtacha miqyosdagi buyurtma 3–7 kun ichida tayyorlanib, mijozga topshiriladi.",
+        "faq.q2": "Siz bilan qanday bog‘lanishim mumkin?",
+        "faq.a2": "Telegram orqali yoki email'ga xat yuborishingiz mumkin. Qolaversa, sahifaning pastida bog‘lanish uchun alohida bo‘lim ham mavjud.",
+        "faq.q3": "Narxi qancha bo‘ladi?",
+        "faq.a3": "Narx loyiha hajmi, funksionallik, dizayn talablari va muddatga bog‘liq. Loyihaning barcha talablari muhokama qilingach, to‘liq smeta tuziladi. Bosqichma-bosqich to‘lov rejasini ham kelishib olish mumkin.",
+        "faq.q4": "Loyiha davomida o‘zgartirishlar kiritsam bo‘ladimi?",
+        "faq.a4": "Ha, bo‘ladi, lekin bu jarayonni sekinlashtirishi va narxga ta'sir qilishi mumkin. O‘zgartirishlar oldindan kelishilgan muddat va byudjet doirasida amalga oshiriladi.",
+        "faq.q5": "Sayt yoki dastur qanday texnologiyalarda ishlab chiqiladi?",
+        "faq.a5": "Bu loyiha talablariga bog‘liq. Ko‘pincha HTML, CSS, JavaScript, PHP va MySQL kabi texnologiyalardan foydalaniladi. Agar maxsus texnologiya yoki platforma kerak bo‘lsa, uni birga muhokama qilamiz.",
+        "faq.q6": "Loyihani yangilash yoki kengaytirish kerak bo‘lsa, bog‘lanishim mumkinmi?",
+        "faq.a6": "Ha, albatta. Loyiha tayyor bo‘lgandan keyin ham uni yangilash yoki kengaytirish mumkin. Bunda o‘zgarishlar uchun hajmiga qarab haq olinadi.",
+        "faq.q7": "Ishga tushgandan keyin ham texnik yordam ko‘rsatiladimi?",
+        "faq.a7": "Ha, loyiha ishga tushgandan so‘ng ham texnik yordam ko‘rsatiladi. Texnik yordam va qo‘llab-quvvatlash shartlari oldindan kelishib olinadi.",
+        "contact.label": "Aloqa",
+        "contact.title": "Loyihangizni boshlaymizmi?",
+        "contact.sub": "Veb-sayt, Telegram bot, WebApp yoki API kerakmi? G‘oyangizni ayting — birgalikda amalga oshiramiz.",
+        "footer.desc": "Telegram botlar, web-saytlar, WebApp va API ishlab chiqarish xizmati.",
+        "footer.rights": "© {y} CODEV. Barcha huquqlar himoyalangan.",
+        "snow.on": "Qorni o‘chirish",
+        "snow.off": "Qorni yoqish",
+        "info.tg": "Telegram",
+        "info.phone": "Telefon",
+        "info.email": "Email",
+        "contact.cta": "Telegramda yozish"
+      },
+
+      en: {
+        "meta.title": "CODEV — Telegram bots, websites, WebApps & APIs",
+        "meta.desc": "Development of Telegram bots, websites, WebApps and APIs. An average project is ready in 3–7 days.",
+        "nav.services": "Services",
+        "nav.pricing": "Offers",
+        "nav.faq": "FAQ",
+        "nav.contact": "Contact",
+        "nav.cta": "Get in touch",
+        "hero.kicker": "CODEV · Development service",
+        "hero.title": "Web-<span class=\"accent\">Craftsman</span>",
+        "hero.sub": "Development of Telegram bots, websites, WebApps and APIs",
+        "hero.cta1": "Contact us now",
+        "hero.cta2": "Services",
+        "hero.scroll": "Scroll",
+        "about.label": "About IT",
+        "about.title": "The role of IT in business and everyday life",
+        "about.p": "IT has entered every area of our lives. Businesses use it to become more efficient, and everyday life keeps getting more convenient. Today it is hard to imagine working without IT. Technology brings the world closer, and opportunities are becoming limitless.",
+        "fact.1n": "3–7 days",
+        "fact.1t": "typical delivery time for a mid-size project",
+        "fact.2n": "4 directions",
+        "fact.2t": "Telegram bots, websites, WebApps and APIs",
+        "fact.3n": "Support",
+        "fact.3t": "technical support even after launch",
+        "svc.label": "Services",
+        "svc.title": "Welcome to the world of IT!",
+        "svc.intro": "Discover the latest achievements in technology and bring your ideas to life! We help you create great Telegram bots, modern web apps and solid APIs. We solve problems with HTML, CSS, JavaScript, PHP and MySQL.",
+        "svc.order": "Place an order",
+        "svc.bot.t": "Telegram Bot",
+        "svc.bot.p": "Telegram bots are programs built to work automatically on the Telegram platform. They talk to users, process data and perform all kinds of tasks: accepting orders, sending messages, payments, reports and more.",
+        "svc.app.t": "WebApp",
+        "svc.app.p": "A WebApp is software you use over the internet, right in the browser. It works on everything from phones to desktops and is platform-independent: the same on Windows, macOS, Linux, iOS and Android.",
+        "svc.api.t": "API",
+        "svc.api.p": "An API (Application Programming Interface) lets software components talk to each other. It allows the functions and data of one system to be integrated with other systems.",
+        "price.label": "Special offers",
+        "price.title": "What you can order",
+        "price.sub": "The price depends on project size, functionality, design requirements and deadline — a full estimate is prepared after the requirements are discussed.",
+        "price.accept": "Order now!",
+        "price.badge": "Most complete",
+        "price.1t": "Telegram bot",
+        "price.1p": "Order a Telegram bot of any complexity.",
+        "price.2t": "Website",
+        "price.2p": "Order a custom website about yourself or your business.",
+        "price.3t": "API development",
+        "price.3p": "Order an API that performs a specific task, or one built for a ready-made purpose.",
+        "price.4t": "Full Stack",
+        "price.4p": "Order a complete web application (FullStack) that fulfills a specific task or requirement.",
+        "faq.label": "Q&A",
+        "faq.title": "Frequently asked questions",
+        "faq.q1": "How long does an order take?",
+        "faq.a1": "It mainly depends on the type, scope and completeness of the order and the problems it solves. A mid-size order is usually ready and handed over within 3–7 days.",
+        "faq.q2": "How can I contact you?",
+        "faq.a2": "Via Telegram or by sending an email. There is also a dedicated contact section further down the page.",
+        "faq.q3": "How much will it cost?",
+        "faq.a3": "The price depends on project size, functionality, design requirements and deadline. After all requirements are discussed, a full estimate is prepared. A step-by-step payment plan can also be agreed.",
+        "faq.q4": "Can I make changes during the project?",
+        "faq.a4": "Yes, but it may slow the process down and affect the price. Changes are made within the previously agreed deadline and budget.",
+        "faq.q5": "What technologies are used?",
+        "faq.a5": "It depends on the project requirements. HTML, CSS, JavaScript, PHP and MySQL are used most often. If a special technology or platform is needed, we discuss it together.",
+        "faq.q6": "Can I come back to update or extend the project?",
+        "faq.a6": "Of course. Even after the project is finished you can update or extend it. Changes are charged depending on their scope.",
+        "faq.q7": "Do you provide technical support after launch?",
+        "faq.a7": "Yes, technical support is provided after launch. The terms of support and maintenance are agreed in advance.",
+        "contact.label": "Contact",
+        "contact.title": "Ready to start your project?",
+        "contact.sub": "Need a website, Telegram bot, WebApp or API? Tell us your idea — we'll make it real together.",
+        "footer.desc": "Development of Telegram bots, websites, WebApps and APIs.",
+        "footer.rights": "© {y} CODEV. All rights reserved.",
+        "snow.on": "Turn snow off",
+        "snow.off": "Turn snow on",
+        "info.tg": "Telegram",
+        "info.phone": "Phone",
+        "info.email": "Email",
+        "contact.cta": "Message on Telegram"
+      },
+
+      ru: {
+        "meta.title": "CODEV — Telegram боты, сайты, WebApp и API",
+        "meta.desc": "Разработка Telegram ботов, сайтов, WebApp и API. Проект среднего масштаба готов за 3–7 дней.",
+        "nav.services": "Услуги",
+        "nav.pricing": "Предложения",
+        "nav.faq": "Вопросы",
+        "nav.contact": "Контакт",
+        "nav.cta": "Связаться",
+        "hero.kicker": "CODEV · Сервис разработки",
+        "hero.title": "Веб-<span class=\"accent\">Мастер</span>",
+        "hero.sub": "Разработка Telegram ботов, сайтов, WebApp и API",
+        "hero.cta1": "Свяжитесь сейчас",
+        "hero.cta2": "Услуги",
+        "hero.scroll": "Листайте",
+        "about.label": "Об IT",
+        "about.title": "Роль IT в бизнесе и повседневной жизни",
+        "about.p": "IT-технологии проникли во все сферы нашей жизни. С их помощью бизнес становится эффективнее, а жизнь — удобнее. Сегодня трудно представить работу без IT. Технологии сближают мир, а возможности становятся безграничными.",
+        "fact.1n": "3–7 дней",
+        "fact.1t": "средний срок проекта среднего масштаба",
+        "fact.2n": "4 направления",
+        "fact.2t": "Telegram боты, сайты, WebApp и API",
+        "fact.3n": "Поддержка",
+        "fact.3t": "техническая поддержка и после запуска",
+        "svc.label": "Услуги",
+        "svc.title": "Добро пожаловать в мир IT!",
+        "svc.intro": "Узнайте о новейших достижениях технологий и воплотите свои идеи в жизнь! Мы поможем создать отличные Telegram боты, современные веб-приложения и надёжные API. Решаем задачи на HTML, CSS, JavaScript, PHP и MySQL.",
+        "svc.order": "Заказать",
+        "svc.bot.t": "Telegram бот",
+        "svc.bot.p": "Telegram боты — программы, созданные для автоматической работы на платформе Telegram. Они общаются с пользователями, обрабатывают данные и выполняют разные задачи: приём заказов, рассылки, платежи, отчёты и многое другое.",
+        "svc.app.t": "WebApp",
+        "svc.app.p": "WebApp — программное обеспечение, работающее через интернет прямо в браузере. Используется на всём — от телефонов до компьютеров, и не зависит от платформы: одинаково работает на Windows, macOS, Linux, iOS и Android.",
+        "svc.api.t": "API",
+        "svc.api.p": "API (Application Programming Interface) — интерфейс для взаимодействия программных компонентов. Он позволяет интегрировать функции и данные одной системы с другими системами.",
+        "price.label": "Специальные предложения",
+        "price.title": "Что можно заказать",
+        "price.sub": "Цена зависит от объёма проекта, функциональности, требований к дизайну и сроков — полная смета составляется после обсуждения требований.",
+        "price.accept": "Заказать!",
+        "price.badge": "Самый полный",
+        "price.1t": "Telegram бот",
+        "price.1p": "Закажите Telegram бота любой сложности.",
+        "price.2t": "Сайт",
+        "price.2p": "Закажите индивидуальный сайт о себе или о вашем бизнесе.",
+        "price.3t": "Разработка API",
+        "price.3p": "Закажите API для конкретной задачи или API под готовое назначение.",
+        "price.4t": "Full Stack",
+        "price.4p": "Закажите полноценное веб-приложение (FullStack), решающее конкретную задачу или требование.",
+        "faq.label": "Вопрос-ответ",
+        "faq.title": "Частые вопросы",
+        "faq.q1": "За какое время готов заказ?",
+        "faq.a1": "Это зависит от типа, объёма и проработанности заказа, а также от решаемых задач. Обычно заказ среднего масштаба готовится и передаётся клиенту за 3–7 дней.",
+        "faq.q2": "Как с вами связаться?",
+        "faq.a2": "Через Telegram или письмом на email. Кроме того, ниже на странице есть отдельный раздел для связи.",
+        "faq.q3": "Сколько это будет стоить?",
+        "faq.a3": "Цена зависит от объёма проекта, функциональности, требований к дизайну и сроков. После обсуждения всех требований составляется полная смета. Также можно договориться о поэтапной оплате.",
+        "faq.q4": "Можно ли вносить изменения в ходе проекта?",
+        "faq.a4": "Да, но это может замедлить процесс и повлиять на цену. Изменения вносятся в рамках заранее согласованных сроков и бюджета.",
+        "faq.q5": "На каких технологиях разрабатываются сайты и приложения?",
+        "faq.a5": "Это зависит от требований проекта. Чаще всего используются HTML, CSS, JavaScript, PHP и MySQL. Если нужна особая технология или платформа, обсудим её вместе.",
+        "faq.q6": "Можно ли обратиться для обновления или расширения проекта?",
+        "faq.a6": "Конечно. Даже после завершения проекта его можно обновить или расширить. Изменения оплачиваются в зависимости от объёма.",
+        "faq.q7": "Оказывается ли техническая поддержка после запуска?",
+        "faq.a7": "Да, после запуска проекта оказывается техническая поддержка. Условия поддержки и сопровождения согласовываются заранее.",
+        "contact.label": "Контакт",
+        "contact.title": "Начнём ваш проект?",
+        "contact.sub": "Нужен сайт, Telegram бот, WebApp или API? Расскажите о своей идее — вместе воплотим её в жизнь.",
+        "footer.desc": "Разработка Telegram ботов, сайтов, WebApp и API.",
+        "footer.rights": "© {y} CODEV. Все права защищены.",
+        "snow.on": "Выключить снег",
+        "snow.off": "Включить снег",
+        "info.tg": "Telegram",
+        "info.phone": "Телефон",
+        "info.email": "Email",
+        "contact.cta": "Написать в Telegram"
+      }
+    };
+
+    function setLang(lang) {
+      if (!T[lang]) lang = "uz";
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const val = T[lang][el.dataset.i18n];
+        if (val == null) return;
+        const out = val.replace("{y}", YEAR);
+        if (el.hasAttribute("data-i18n-html")) el.innerHTML = out;
+        else el.textContent = out;
+      });
+      document.title = T[lang]["meta.title"];
+      document.querySelectorAll("[data-i18n-ph]").forEach(el => { const v = T[lang][el.dataset.i18nPh]; if (v != null) el.placeholder = v; });
+      document.querySelector('meta[name="description"]').setAttribute("content", T[lang]["meta.desc"]);
+      document.querySelectorAll(".lang-btn").forEach(b => b.classList.toggle("active", b.dataset.lang === lang));
+      try { localStorage.setItem("codev-lang", lang); } catch (e) {}
+      if (window.__snowLabel) window.__snowLabel();
+    }
+
+    document.querySelectorAll(".lang-btn").forEach(btn => {
+      btn.addEventListener("click", () => setLang(btn.dataset.lang));
+    });
+
+    /* Initial language: saved preference > browser language > uz */
+    let initial = "uz";
+    try {
+      const saved = localStorage.getItem("codev-lang");
+      if (saved && T[saved]) initial = saved;
+      else {
+        const nav = (navigator.language || "uz").slice(0, 2).toLowerCase();
+        if (nav === "en") initial = "en";
+        else if (nav === "ru") initial = "ru";
+      }
+    } catch (e) {}
+    setLang(initial);
+
+    /* ==================== NAV / MENU / REVEALS ==================== */
+    const nav = document.getElementById('nav');
+    const onScroll = () => nav.classList.toggle('scrolled', window.scrollY > 24);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    const toggle = document.getElementById('menuToggle');
+    const menu = document.getElementById('mobileMenu');
+    const setMenu = (open) => {
+      toggle.classList.toggle('open', open);
+      menu.classList.toggle('open', open);
+      toggle.setAttribute('aria-expanded', open);
+      document.body.style.overflow = open ? 'hidden' : '';
+    };
+    toggle.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+    menu.querySelectorAll('a.mnav').forEach(a => a.addEventListener('click', () => setMenu(false)));
+
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+  
+  </script>
+
+  <script>
+    /* ==================== YANGI YIL QORI ==================== */
+    (function () {
+      const cv = document.getElementById('snow');
+      const ctx = cv.getContext('2d');
+      const btn = document.getElementById('snowToggle');
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const STEP = 6;                     // qor uyumi ustunlari orasidagi masofa (px)
+      let W = 0, H = 0, dpr = 1;
+      let flakes = [], prof = [];
+      let on = true, alpha = 0, level = 0.1;   // level: uyum balandligi 0..1
+      let raf = 0, last = 0, t = 0;
+      const mouse = { x: -999, y: -999 };
+
+      /* Saqlangan tanlov */
+      try {
+        const saved = localStorage.getItem('codev-snow');
+        if (saved === 'off') on = false;
+        else if (saved == null && reduced) on = false;
+      } catch (e) { if (reduced) on = false; }
+
+      /* ---------- Spritelar ---------- */
+      function makeSoft() {
+        const c = document.createElement('canvas'); c.width = c.height = 48;
+        const g = c.getContext('2d');
+        const gr = g.createRadialGradient(24, 24, 0, 24, 24, 24);
+        gr.addColorStop(0, 'rgba(255,255,255,1)');
+        gr.addColorStop(0.35, 'rgba(235,243,255,0.85)');
+        gr.addColorStop(1, 'rgba(255,255,255,0)');
+        g.fillStyle = gr; g.fillRect(0, 0, 48, 48);
+        return c;
+      }
+      function makeCrystal() {
+        const c = document.createElement('canvas'); c.width = c.height = 96;
+        const g = c.getContext('2d');
+        g.translate(48, 48);
+        g.strokeStyle = 'rgba(235,244,255,0.95)';
+        g.lineCap = 'round';
+        for (let i = 0; i < 6; i++) {
+          g.save(); g.rotate(i * Math.PI / 3);
+          g.lineWidth = 3.2;
+          g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -40); g.stroke();
+          g.lineWidth = 2.2;
+          g.beginPath();
+          g.moveTo(0, -17); g.lineTo(-9, -27); g.moveTo(0, -17); g.lineTo(9, -27);
+          g.moveTo(0, -29); g.lineTo(-6, -36); g.moveTo(0, -29); g.lineTo(6, -36);
+          g.stroke();
+          g.restore();
+        }
+        return c;
+      }
+      const soft = makeSoft(), crystal = makeCrystal();
+
+      /* ---------- Uyum profili: qor faqat burchaklarda ko'proq ---------- */
+      function buildProfile() {
+        const n = Math.ceil(W / STEP) + 1;
+        prof = new Array(n);
+        for (let i = 0; i < n; i++) {
+          const x = i * STEP;
+          const dl = x / (W * 0.2), dr = (W - x) / (W * 0.2);
+          let v = Math.max(Math.exp(-dl * dl * 0.85), Math.exp(-dr * dr * 0.85));
+          v *= 0.9 + 0.1 * Math.sin(x * 0.043 + 1.3) + 0.05 * Math.sin(x * 0.11);
+          prof[i] = Math.min(1, v + 0.045);      // pastda yupqa qatlam ham bo'lsin
+        }
+      }
+      const maxH = () => Math.max(56, Math.min(H * 0.13, 104));
+      const pileAt = (x) => {
+        const i = Math.max(0, Math.min(prof.length - 1, (x / STEP) | 0));
+        return maxH() * level * prof[i];
+      };
+
+      /* ---------- Qorparchalar ---------- */
+      function spawn(f, initial) {
+        const depth = Math.random();                 // 0 — uzoq, 1 — yaqin
+        f.r = 1 + depth * depth * 3.2;               // radius
+        f.x = Math.random() * W;
+        f.y = initial ? Math.random() * H : -10 - Math.random() * 60;
+        f.vy = 18 + f.r * 15 + Math.random() * 12;
+        f.sw = 8 + Math.random() * 22;               // chayqalish amplitudasi
+        f.ph = Math.random() * 6.283;
+        f.fq = 0.6 + Math.random() * 1.1;
+        f.a = 0.35 + depth * 0.6;
+        f.crystal = f.r > 3.1;
+        f.rot = Math.random() * 6.283;
+        f.vr = (Math.random() - 0.5) * 1.2;
+        return f;
+      }
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = window.innerWidth; H = window.innerHeight;
+        cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildProfile();
+        const want = Math.round(Math.max(60, Math.min(W * H / 9500, 190)) * (W < 700 ? 0.65 : 1));
+        while (flakes.length < want) flakes.push(spawn({}, true));
+        flakes.length = want;
+        if (!raf) draw();
+      }
+
+      /* ---------- Chizish ---------- */
+      function drawPile() {
+        const lv = level;
+        if (lv <= 0.002) return;
+        const n = prof.length, mh = maxH();
+        ctx.save();
+        ctx.globalAlpha = Math.min(1, alpha * 1.2 + 0.0);
+        ctx.beginPath();
+        ctx.moveTo(0, H + 2);
+        for (let i = 0; i < n; i++) ctx.lineTo(i * STEP, H - mh * lv * prof[i]);
+        ctx.lineTo(W + STEP, H + 2);
+        ctx.closePath();
+        const gr = ctx.createLinearGradient(0, H - mh * lv, 0, H);
+        gr.addColorStop(0, '#FFFFFF');
+        gr.addColorStop(0.55, '#EAF1FF');
+        gr.addColorStop(1, '#C5D8FA');
+        ctx.fillStyle = gr;
+        ctx.shadowColor = 'rgba(59,130,246,0.38)';
+        ctx.shadowBlur = 20;
+        ctx.shadowOffsetY = -3;
+        ctx.fill();
+        ctx.shadowColor = 'transparent';
+        // ustki yorqin chiziq
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const y = H - mh * lv * prof[i] + 0.5;
+          i ? ctx.lineTo(i * STEP, y) : ctx.moveTo(0, y);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.95)';
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      function drawFlake(f) {
+        ctx.globalAlpha = f.a * alpha;
+        if (f.crystal) {
+          const s = f.r * 7;
+          ctx.save();
+          ctx.translate(f.x, f.y); ctx.rotate(f.rot);
+          ctx.drawImage(crystal, -s / 2, -s / 2, s, s);
+          ctx.restore();
+        } else {
+          const s = f.r * 4.2;
+          ctx.drawImage(soft, f.x - s / 2, f.y - s / 2, s, s);
+        }
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
+        drawPile();
+        for (let i = 0; i < flakes.length; i++) drawFlake(flakes[i]);
+        ctx.globalAlpha = 1;
+      }
+
+      function frame(now) {
+        const dt = Math.min(0.05, (now - last) / 1000 || 0.016);
+        last = now; t += dt;
+
+        alpha += ((on ? 1 : 0) - alpha) * Math.min(1, dt * (on ? 2.2 : 3.2));
+        if (!on) level = Math.max(0, level - dt * 0.55);   // qor "erib" ketadi
+
+        const wind = Math.sin(t * 0.35) * 14 + Math.sin(t * 0.13) * 8;
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.y += f.vy * dt;
+          f.x += (Math.sin(t * f.fq + f.ph) * f.sw + wind * (0.4 + f.r * 0.25)) * dt;
+          f.rot += f.vr * dt;
+
+          // sichqoncha shamoli
+          const dx = f.x - mouse.x, dy = f.y - mouse.y;
+          const d2 = dx * dx + dy * dy;
+          if (d2 < 12100 && d2 > 1) {
+            const d = Math.sqrt(d2), k = (110 - d) / 110;
+            f.x += (dx / d) * k * 140 * dt;
+            f.y += (dy / d) * k * 60 * dt;
+          }
+
+          if (f.x < -20) f.x = W + 20; else if (f.x > W + 20) f.x = -20;
+
+          // erga tushdi → uyumga qo'shiladi
+          if (f.y > H - pileAt(f.x) - 1) {
+            if (on) level = Math.min(1, level + 0.0006 * f.r);
+            spawn(f, false);
+          }
+        }
+
+        draw();
+        if (!on && alpha < 0.01 && level <= 0.001) {
+          raf = 0; ctx.clearRect(0, 0, W, H); return;
+        }
+        raf = requestAnimationFrame(frame);
+      }
+
+      function start() {
+        if (raf) return;
+        last = performance.now();
+        raf = requestAnimationFrame(frame);
+      }
+
+      /* ---------- Yoqish / o'chirish ---------- */
+      function label() {
+        const lang = document.documentElement.lang || 'uz';
+        const dict = (typeof T !== 'undefined' && (T[lang] || T.uz)) || {};
+        const txt = dict[on ? 'snow.on' : 'snow.off'] || '';
+        btn.title = txt; btn.setAttribute('aria-label', txt);
+        btn.setAttribute('aria-pressed', on);
+        document.body.classList.toggle('no-snow', !on);
+      }
+      window.__snowLabel = label;
+
+      function setSnow(v) {
+        on = v;
+        if (on && level < 0.1) level = 0.1;
+        try { localStorage.setItem('codev-snow', on ? 'on' : 'off'); } catch (e) {}
+        label();
+        start();
+      }
+      btn.addEventListener('click', () => setSnow(!on));
+
+      window.addEventListener('mousemove', (e) => { mouse.x = e.clientX; mouse.y = e.clientY; }, { passive: true });
+      window.addEventListener('mouseleave', () => { mouse.x = mouse.y = -999; });
+      window.addEventListener('resize', resize);
+
+      /* ---------- Boshlash ---------- */
+      resize();
+      label();
+      if (on) { alpha = 0; start(); }
+      else { alpha = 0; level = 0; }
+    })();
+  </script>
+</body>
+</html>
